@@ -18,17 +18,43 @@ Quizzes are defined in `models.py`, where `Quiz` is composed of an `Author` (ins
 
 ```mermaid
 flowchart LR
-    REPO["GitHub Repository"] --> CODE["models.py, quizfactory.py, webapp"]
-    CODE --> GHA["GitHub Actions CI/CD"]
-    CODE --> RENDER_AUTO["Render Auto Deploy"]
-    GHA --> STATIC["GitHub Pages Static Site"]
-    RENDER_AUTO --> API["Render FastAPI Service"]
-    USER["User"] -->|Opens Webapp| STATIC
+    REPO["GitHub Repository"]
+    MODELS["models.py, quizfactory.py"]
+    WEBSRC["Web App Source"]
+    GHA["GitHub Actions CI/CD"]
+    RENDER_AUTO["Render Auto Deploy"]
+    STATIC["GitHub Pages Static Site"]
+    API["Render FastAPI Service"]
+    DESKTOP["PySide6 Desktop GUI"]
+    USER["User"]
+
+    %% Source connections
+    REPO --> MODELS
+    REPO --> WEBSRC
+    MODELS -.->|Imported Locally| DESKTOP
+    WEBSRC -.->|Builds To| STATIC
+
+    %% Deployment Flow
+    GHA -->|Deploys| STATIC
+    RENDER_AUTO -->|Deploys| API
+
+    %% CI/CD Triggers
+    MODELS -.->|Webhook Triggers Deploy| GHA
+    WEBSRC -.->|Webhook Triggers Deploy| GHA
+    MODELS -.->|Webhook Triggers Deploy| RENDER_AUTO
+
+    %% Communication Flow (Web)
+    USER -->|Opens Webapp| STATIC
     STATIC -->|GET /api/quizzes| API
     API -->|Quiz JSON| STATIC
     STATIC -->|POST /api/grade| API
-```
+    API -->|Score & Feedback JSON| STATIC
 
+    %% Communication Flow (Desktop)
+    USER -->|Runs Locally| DESKTOP
+
+    linkStyle default stroke-width:2px,stroke:gray;
+ ```   
 ![Quiz app architecture diagram](architecture.png)
 
 ## Python Representation
