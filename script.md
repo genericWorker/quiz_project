@@ -1,83 +1,75 @@
-# Quiz Project Walkthrough Script
+# Quiz Service Web App Walkthrough Script
 
-**Target Runtime:** ~2 minutes (6 modular screen clips)
-
+**Target Runtime:** ~2 minutes 15 seconds (6 modular screen clips)  
 **Format:** Screen capture + short scripted voiceover takes
+
+---
 
 ## Pre-Recording Checklist
 
-* [ ] Activate `.venv` in PowerShell (`.\.venv\Scripts\Activate.ps1`) at the repository root (`quiz_project`).
+- [ ] Activate `.venv` in PowerShell (`.\.venv\Scripts\Activate.ps1`) at the repository root (`quiz_project`).
+- [ ] Warm up the Render API once before recording (`https://quiz-api-genericworkerquiz-project.onrender.com/api/quizzes`) so cold starts do not add pauses.
+- [ ] Open VS Code with `README.md`, `models.py`, `quizfactory.py`, `project.py`, and `test_project.py` ready in tabs.
+- [ ] Have a browser tab ready at `https://genericworker.github.io/quiz_project/`.
+- [ ] Clear `RUN_LIVE_RENDER_TESTS` if starting with offline commands (`Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue`).
 
-* [ ] Warm up the Render API once before recording live scenes (`https://quiz-api-genericworkerquiz-project.onrender.com/api/quizzes`) so cold starts do not add long pauses.
-
-* [ ] Open VS Code with `README.md`, `models.py`, `quizfactory.py`, and `project.py` ready in tabs.
-
-* [ ] Have a browser tab ready at `https://genericworker.github.io/quiz_project/`.
-
-* [ ] Ensure `RUN_LIVE_RENDER_TESTS` is cleared before starting offline test clips (`Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue`).
+---
 
 ## Scene 1: Intro & Architecture (0:00 – 0:20)
 
-* **Screen Action:** Open `README.md` in VS Code preview showing the project title, description, and architecture diagram.
+- **Screen Action:** Open `README.md` in VS Code preview showing the project title, description, and architecture diagram.
+- **On-Screen Callout:** `Python Quiz Service — FastAPI + GitHub Pages + PySide6`
+- **Voiceover Script:**
+  > "This online quiz service pairs a Python FastAPI REST API on Render with a GitHub Pages web frontend and a local PySide6 desktop app—all sharing the same object model. Here is the architecture diagram describing the setup. It has been a challenging build and a lot of fun to put together."
 
-* **On-Screen Callout:** `Python Quiz Suite — FastAPI + GitHub Pages + PySide6`
+---
 
-* **Voiceover Script:**
+## Scene 2: Live Web App — GitHub Pages + Render API (0:20 – 0:45)
 
-  > "This is the Python Quiz Suite—an object-oriented quiz engine shared across a FastAPI service on Render, a static frontend on GitHub Pages, and a local PySide6 desktop app."
+- **Screen Action:** Switch to `https://genericworker.github.io/quiz_project/` in the browser, pick a quiz topic from the dropdown, answer some questions while leaving one skipped, click submit, and pause on the score breakdown and explanations.
+- **On-Screen Callout:** Live Web App (`GET /api/quizzes` & `POST /api/grade`)
+- **Voiceover Script:**
+  > "In the live web app hosted on GitHub Pages, selecting a topic fetches the quiz bundle from Render, and submitting sends the selections to `/api/grade`—scoring answered and skipped questions alike and returning the total score and per-question explanations."
 
-## Scene 2: Domain Models & Factory (0:20 – 0:40)
+---
 
-* **Screen Action:** Switch to `models.py` and `quizfactory.py` in VS Code, scrolling briefly over `Quiz`, `Question`, `Answer`, and `QuizFactory.create_quizzes()`.
+## Scene 3: PySide6 Desktop GUI (0:45 – 1:05)
 
-* **On-Screen Callout:** `models.py` + `QuizFactory.create_quizzes()`
+- **Screen Action:** Run `python quizapp.py` locally, choose a quiz from the topic dropdown, answer questions, submit, and hold on the score summary.
+- **On-Screen Callout:** Local Desktop GUI (`python quizapp.py`)
+- **Voiceover Script:**
+  > "The PySide6 desktop GUI reuses the exact same `models.py` and `QuizFactory` classes locally without duplicating any quiz logic—delivering one shared quiz engine across desktop and web."
 
-* **Voiceover Script:**
+---
 
-  > "All quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces."
+## Scene 4: Domain Models & Factory (1:05 – 1:30)
 
-## Scene 3: Testing the Plumbing & Offline `pytest` (0:40 – 1:10)
+- **Screen Action:** Switch to `models.py` and `quizfactory.py` in VS Code, scrolling briefly over `Quiz`, `Author`, `Question`, `Answer`, and `QuizFactory.create_quizzes()`.
+- **On-Screen Callout:** `models.py` + `QuizFactory.create_quizzes()`
+- **Voiceover Script:**
+  > "Under the hood, all quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Author`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces—so `QuizFactory` can easily be adapted to load JSON, CSV files, or a database without changing the FastAPI service, desktop UI, or tests."
 
-* **Screen Action:** Briefly show `project.py`, then in PowerShell run `python project.py` and `pytest test_project.py -v`.
+---
 
-* **On-Screen Callout:** `project.py` & `pytest test_project.py -v` (Offline `TestClient`)
+## Scene 5: Root Entry Point & `QuizApiChecker` (`project.py`) (1:30 – 1:55)
 
-* **Voiceover Script:**
+- **Screen Action:** Briefly show `QuizApiChecker` in `project.py` (highlighting `both` mode and `grade_quiz_answers()`), then run `python project.py` in PowerShell to show step `1/2 in-process (TestClient)` followed by step `2/2 remote (Render)`.
+- **On-Screen Callout:** `python project.py` — Default `both` Mode (`TestClient` + Render)
+- **Voiceover Script:**
+  > "At the repository root, `project.py` defines `QuizApiChecker` and `main()`, which default to `both` mode. Running `python project.py` validates quiz listing, bundle fetching, and score bounds in-process via `TestClient` first, then verifies the same routes against the live Render API with retries and non-blocking warnings."
 
-  > "At the repository root, `project.py` and `test_project.py` test the plumbing—exercising `/api/quizzes`, quiz bundle retrieval, and `/api/grade` in-memory via `TestClient` with no local server needed."
+---
 
-## Scene 4: Optional Live Render Verification (1:10 – 1:25)
+## Scene 6: Combined `pytest` Suite (`test_project.py` & `tests/`) (1:55 – 2:15)
 
-* **Screen Action:** In PowerShell, run `$env:RUN_LIVE_RENDER_TESTS="1"; pytest -m live test_project.py -v`, then clean up with `Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue`.
+- **Screen Action:** Briefly show `test_project.py` (`@pytest.mark.live` and parametrized bundle checks), then run `$env:RUN_LIVE_RENDER_TESTS="1"; pytest -v; Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue` in PowerShell.
+- **On-Screen Callout:** Combined `pytest` Suite (`TestClient` + Live Render)
+- **Voiceover Script:**
+  > "Finally, enabling `RUN_LIVE_RENDER_TESTS` runs the full `pytest` suite across `test_project.py` and `tests/` in one pass—verifying both the offline `TestClient` checks and the live Render deployment before clearing the environment flag."
 
-* **On-Screen Callout:** Opt-In Live Render Check (`RUN_LIVE_RENDER_TESTS=1`)
-
-* **Voiceover Script:**
-
-  > "When `RUN_LIVE_RENDER_TESTS` is enabled, `pytest` also verifies that exact same plumbing against the live FastAPI deployment on Render."
-
-## Scene 5: Live Web App — GitHub Pages + Render API (1:25 – 1:50)
-
-* **Screen Action:** Open `https://genericworker.github.io/quiz_project/` in the browser, pick a quiz topic from the dropdown, answer or skip questions, click submit, and pause on the score and explanations.
-
-* **On-Screen Callout:** Live Web Frontend (`GET /api/quizzes` & `POST /api/grade`)
-
-* **Voiceover Script:**
-
-  > "In the web app hosted on GitHub Pages, selecting a topic fetches the quiz from Render, and submitting sends selections to `/api/grade` to return the score and per-question feedback. Any updates pushed to GitHub automatically redeploy both the static site and the Render API."
-
-## Scene 6: PySide6 Desktop GUI (1:50 – 2:10)
-
-* **Screen Action:** Run `python quizapp.py` locally, choose a quiz from the dropdown, submit answers, and hold on the score summary.
-
-* **On-Screen Callout:** Local Desktop GUI (`python quizapp.py`)
-
-* **Voiceover Script:**
-
-  > "Finally, the PySide6 desktop GUI reuses the exact same `models.py` and `QuizFactory` classes locally without duplicating any quiz logic—making it fast to test quiz configurations directly without spinning up a local web server."
+---
 
 ## Editing Notes
 
-* Skip local `uvicorn` / `http.server` demos—`project.py` + `TestClient` proves the backend plumbing, and the live GitHub Pages site shows the browser UI end-to-end.
-
-* If recording silently, use the **On-Screen Callout** lines as clean title cards or captions between clips.
+- Adjust target durations above to match your natural speaking pace.
+- If recording silently, use the **On-Screen Callout** lines as clean title cards or captions between clips.

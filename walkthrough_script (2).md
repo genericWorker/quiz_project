@@ -26,15 +26,12 @@
 
   > "This is the Python Quiz Suite—an object-oriented quiz engine shared across a FastAPI service on Render, a static frontend on GitHub Pages, and a local PySide6 desktop app."
 
-## Scene 2: Domain Models & Factory (0:20 – 0:40)
+## Scene 2: Domain Models & Factory (0:20 – 0:45)
 
-* **Screen Action:** Switch to `models.py` and `quizfactory.py` in VS Code, scrolling briefly over `Quiz`, `Question`, `Answer`, and `QuizFactory.create_quizzes()`.
-
-* **On-Screen Callout:** `models.py` + `QuizFactory.create_quizzes()`
-
-* **Voiceover Script:**
-
-  > "All quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces."
+- **Screen Action:** Switch to `models.py` and `quizfactory.py` in VS Code, scrolling briefly over `Quiz`, `Author`, `Question`, `Answer`, and `QuizFactory.create_quizzes()`.
+- **On-Screen Callout:** `models.py` + `QuizFactory.create_quizzes()`
+- **Voiceover Script:**
+  > "All quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Author`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces. `QuizFactory` can be adapted to load JSON, CSV files, or a database without changing the FastAPI service, desktop UI, or tests."
 
 ## Scene 3: Testing the Plumbing & Offline `pytest` (0:40 – 1:10)
 
