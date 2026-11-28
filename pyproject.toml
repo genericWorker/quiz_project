@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+addopts = "-v -rs"
 markers = [
     "live: marks tests that hit the live Render deployment over the network",
 ]
-addopts = "-v"

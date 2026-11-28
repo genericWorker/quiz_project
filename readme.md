@@ -1,12 +1,12 @@
-# Python Quiz WebApp hosted on GitHub Pages
+# Python Quiz Service hosted on GitHub Pages with REST API
 
 Quiz REST API hosted on a Render Python API service for distributing quiz configurations.
 
 ## Description
 
-A configurable online Quiz Service using object-oriented design to simultaneously store multiple quiz definitions and display them in a web frontend hosted on GitHub/Azure Cloud and a Python FastAPI Rest service hosted on Render. A PySide6 Ptyhon Deskop app is provided for local use and testing. 
+A highly configurable online Quiz Service using object-oriented design to simultaneously store multiple quiz definitions and display them in a web frontend hosted on GitHub/Azure Cloud using a Python FastAPI REST service hosted on Render. A PySide6 Ptyhon Deskop app is provided for desktop use and testing. 
 
-Users select a quiz topic from a dropdown. Quiz definitions are provisioned from `QuizFactory.create_quizzes()`, keeping `models.py` unchanged and separating domain models from quiz configuration. Without affecting the GUI or models. Additioned or modifications the quizzes from QuizFactory, when checked into GitHub become nearlly immediately  available to the website via GitHub Pages built-in CI/CD deployement and integrations.  
+Users select a quiz topic from a dropdown. Quiz definitions are provisioned from `QuizFactory.create_quizzes()`, keeping `models.py` unchanged and separating domain models from quiz configuration and wiithout affecting the GUI or models. Additioned or modifications the quizzes from QuizFactory, when checked into GitHub become nearlly immediately  available to the website via GitHub Pages built-in CI/CD deployement and integrations.  Quizzes are both provisioned and graded by the API service. 
 
 ## Models (`models.py`)
 
@@ -180,70 +180,46 @@ You can validate new or updated quizzes directly through the PySide6 desktop GUI
 3. **Verify quiz content and grading:** Pick the added or modified quiz from the topic selector, answer questions, submit for grading, and check prompts, answer options, scores, and explanations.
 4. **Keep UI and domain layers decoupled:** If a widget or layout issue appears during desktop testing, fix it in the PySide6 UI code while keeping `models.py` and `quizfactory.py` intact.
 
-## Root Entry Point and Automated Grading (`project.py` & `test_project.py`)
+## Root Entry Point (`project.py`)
 
-For automated grading, `project.py` and `test_project.py` reside in the repository root alongside `requirements.txt` and `pyproject.toml`.
+`project.py` defines `main()` and `QuizApiChecker` to exercise the quiz catalog and FastAPI routes across three modes:
 
-### Environment Setup
+- `both` (default): Runs step `1/2` in-process first, then step `2/2` against the configured remote URL using `timeout`.
+- `in-process` (`base_url=None`): Tests `webapp.api.app` directly in memory via `TestClient(app)` with no local server or network access required.
+- `remote` (`base_url=<url>`): Sends JSON requests over HTTP via `urllib.request` to a running server (local Uvicorn or Render).
 
-1. Activate your virtual environment from the project root in PowerShell:
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
-2. Install dependencies:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-   *(If you use a separate `requirements-dev.txt`, install that as well before running `pytest`.)*
-3. Ensure `[tool.pytest.ini_options]` in `pyproject.toml` discovers root and `tests` files and registers the `live` marker:
-   ```toml
-   [tool.pytest.ini_options]
-   pythonpath = ["."]
-   testpaths = [".", "tests"]
-   addopts = "-ra"
-   markers = [
-       "live: marks tests that hit the live Render deployment over the network",
-   ]
-   ```
+### Key `QuizApiChecker` Operations and Targets
 
-### Root Entry Point (`project.py`)
+Quiz catalog and grading flows:
 
-`project.py` defines `main()` and top-level functions that exercise the quiz catalog, FastAPI routes in-process via `TestClient` (no local server required), and optional live requests when `base_url` is passed:
+- `list_available_quizzes()` — fetches available quiz titles from `/api/quizzes`.
+- `fetch_quiz_bundle(quiz_title)` — retrieves quiz metadata, total points, and questions/answers from `/api/quizzes/{quiz_title}`.
+- `grade_quiz_answers(quiz_title, selections)` — posts answer selections to `/api/grade` and returns `score`, `percentage`, and item breakdown.
+- `run_all()` and `run_both(remote_url=..., timeout=...)` — prints the active mode label and runs list, fetch, and grade checks across quizzes.
 
-- `list_available_quizzes(base_url=None)` — fetches available quiz titles from `/api/quizzes`.
-- `fetch_quiz_bundle(quiz_title, base_url=None)` — retrieves quiz metadata, total points, and questions/answers from `/api/quizzes/{quiz_title}`.
-- `grade_quiz_answers(quiz_title, selections, base_url=None)` — posts answer selections to `/api/grade` and returns score, percentage, and item breakdown.
+Target constants and timeouts:
 
-Run `project.py` directly from the project root:
+- `QuizApiChecker.RENDER_URL`: `[https://quiz-api-genericworkerquiz-project.onrender.com](https://quiz-api-genericworkerquiz-project.onrender.com)`
+- `QuizApiChecker.LOCAL_URL`: `[http://127.0.0.1:8000](http://127.0.0.1:8000)`
+- Custom remote URL: any `http://` or `https://` base URL string
+- Cold-start `timeout`: float seconds for remote HTTP requests (default `120.0` to allow idle Render instances to wake up)
+
+### Optional Environment Variables
+
+All environment variables are optional. Unset or blank values fall back to built-in defaults (`mode="both"`, `QuizApiChecker.RENDER_URL`, and `timeout=120.0`), and explicit arguments passed to `main()` or `QuizApiChecker.run_both()` take precedence.
+
+| Variable | Allowed Values | Default |
+| --- | --- | --- |
+| `QUIZ_API_MODE` | `both`, `in-process`, `remote` | `both` |
+| `QUIZ_API_URL` | Any valid remote base URL | `QuizApiChecker.RENDER_URL` |
+| `QUIZ_API_TIMEOUT` | Positive float in seconds | `120.0` |
+
+### Running `project.py` in PowerShell
+
+Default (`both` mode with optional env overrides):
 
 ```powershell
 python project.py
-```
-
-### Running `test_project.py` (`pytest`)
-
-`test_project.py` in the project root contains `test_*` functions matching the top-level functions in `project.py`.
-
-#### Default Offline Tests (Autograding and Fast Local Checks)
-
-Runs in-memory via `TestClient` without needing a running server, external network access, or live Render requests:
-
-```powershell
-pytest test_project.py -v
-```
-
-#### Optional `"live"` Tests Against Render
-
-Live tests are decorated with `@pytest.mark.live` and skipped by default unless `RUN_LIVE_RENDER_TESTS=1` is set. Set the environment variable, run the `"live"` test(s) against `https://quiz-api-genericworkerquiz-project.onrender.com`, and clear the variable afterward if you want later runs in the same shell to stay offline:
-
-```powershell
-$env:RUN_LIVE_RENDER_TESTS="1"
-pytest -m live test_project.py -v
-Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue
-```
-
-*(Initial requests to Render after idle spin-down may take extra time while the instance wakes up.)*
-
 
 # Setup & Local Development
 
@@ -324,3 +300,17 @@ python -m http.server 5500 --directory webapp/frontend
   2. Confirm both port `5500` and port `8000` are listed and forwarded (set port `8000` visibility to **Public** if the browser blocks cross-port requests).
   3. Click **Open in Browser** (globe icon) next to port `5500`.
   4. Avoid opening `index.html` as a `file://` URL or starting Live Server on port `5500` while `python -m http.server 5500` is already running (which triggers `OSError: [Errno 98] Address already in use`).
+
+  # Setup & Local Development
+
+## 1. Extracting the Project (Codespaces / Zip Archive)
+
+If you are setting up the repository from a downloaded zip archive (`quiz_project-main.zip`) without `git` access:
+
+```bash
+mkdir -p quiz_project _extract_tmp
+unzip -o quiz_project-main.zip -d _extract_tmp
+INNER_DIR=$(find _extract_tmp -mindepth 1 -maxdepth 1 -type d | head -n 1)
+mv "$INNER_DIR"/* "$INNER_DIR"/.[!.]* quiz_project/ 2>/dev/null || true
+rm -rf _extract_tmp
+cd quiz_project
