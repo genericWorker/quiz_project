@@ -55,7 +55,8 @@ flowchart LR
 
     linkStyle default stroke-width:2px,stroke:gray;
  ```   
-![Quiz app architecture diagram](architecture.png)
+![Quiz service architecture diagram](architecture.jpg)
+
 
 ## Python Representation
 
