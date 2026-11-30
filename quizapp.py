@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 #  UI for Quiz App GUI
 
 from models import Question
-from quizfactory import QuizFactory
+from models.quizfactory import QuizFactory
 
 
 class QuizApp(QMainWindow):

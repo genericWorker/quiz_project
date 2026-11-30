@@ -20,9 +20,8 @@
 - **Screen Action:** Open `README.md` in VS Code preview showing the project title, description, and architecture diagram.
 - **On-Screen Callout:** `Python Quiz Service — FastAPI + GitHub Pages + PySide6`
 - **Voiceover Script:**
-  > "This online quiz service pairs a Python FastAPI REST API on Render with a GitHub Pages web frontend and a local PySide6 desktop app—all sharing the same object model. Here is the architecture diagram describing the setup. It has been a challenging build and a lot of fun to put together."
-
----
+ "This project demonstrates an online quiz service pairing a Python FastAPI REST API on Render, with hosted GitHub Pages web frontend and a local PySide6 desktop app—all sharing the same object model. Here is the architecture diagram describing the setup.  When the source code or quiz objects are updated on the repository changes or auto-deployed to the Fast API service. The website can be similarly updated.  The  sees the set quizzes from the API, then answers the quiz and receives back graded results, again from the API.  A PySide6 Desktop is provided for local testing and development of new quizzes.  
+ ---
 
 ## Scene 2: Live Web App — GitHub Pages + Render API (0:20 – 0:45)
 
@@ -38,7 +37,7 @@
 - **Screen Action:** Run `python quizapp.py` locally, choose a quiz from the topic dropdown, answer questions, submit, and hold on the score summary.
 - **On-Screen Callout:** Local Desktop GUI (`python quizapp.py`)
 - **Voiceover Script:**
-  > "The PySide6 desktop GUI reuses the exact same `models.py` and `QuizFactory` classes locally without duplicating any quiz logic—delivering one shared quiz engine across desktop and web."
+  > "The PySide6 desktop GUI reuses the same `models.py` and `QuizFactory` as is used in the webapp. 
 
 ---
 
@@ -47,7 +46,7 @@
 - **Screen Action:** Switch to `models.py` and `quizfactory.py` in VS Code, scrolling briefly over `Quiz`, `Author`, `Question`, `Answer`, and `QuizFactory.create_quizzes()`.
 - **On-Screen Callout:** `models.py` + `QuizFactory.create_quizzes()`
 - **Voiceover Script:**
-  > "Under the hood, all quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Author`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces—so `QuizFactory` can easily be adapted to load JSON, CSV files, or a database without changing the FastAPI service, desktop UI, or tests."
+  > "Under the hood, all quiz definitions live in `QuizFactory.create_quizzes()`, which builds `Quiz`, `Author`, `Question`, and `Answer` objects from `models.py`. Keeping quiz data in the factory decouples content from both user interfaces. `QuizFactory` can easily be adapted to load JSON, CSV files, or a database without changing the FastAPI service, desktop UI, or tests."
 
 ---
 
@@ -56,7 +55,7 @@
 - **Screen Action:** Briefly show `QuizApiChecker` in `project.py` (highlighting `both` mode and `grade_quiz_answers()`), then run `python project.py` in PowerShell to show step `1/2 in-process (TestClient)` followed by step `2/2 remote (Render)`.
 - **On-Screen Callout:** `python project.py` — Default `both` Mode (`TestClient` + Render)
 - **Voiceover Script:**
-  > "At the repository root, `project.py` defines `QuizApiChecker` and `main()`, which default to `both` mode. Running `python project.py` validates quiz listing, bundle fetching, and score bounds in-process via `TestClient` first, then verifies the same routes against the live Render API with retries and non-blocking warnings."
+  > "At the repository root, `project.py` defines `QuizApiChecker` and `main()`, demonstrating bundle fetching, and quiz score reporting first locally in-process via `TestClient`, then then performing the same validation against the live production Render API.  The remote test includes retries and non-blocking warnings to handle warm-up delays."
 
 ---
 
@@ -65,7 +64,7 @@
 - **Screen Action:** Briefly show `test_project.py` (`@pytest.mark.live` and parametrized bundle checks), then run `$env:RUN_LIVE_RENDER_TESTS="1"; pytest -v; Remove-Item Env:RUN_LIVE_RENDER_TESTS -ErrorAction SilentlyContinue` in PowerShell.
 - **On-Screen Callout:** Combined `pytest` Suite (`TestClient` + Live Render)
 - **Voiceover Script:**
-  > "Finally, enabling `RUN_LIVE_RENDER_TESTS` runs the full `pytest` suite across `test_project.py` and `tests/` in one pass—verifying both the offline `TestClient` checks and the live Render deployment before clearing the environment flag."
+  > "Finally, we demonstrate pytest of the  `RUN_LIVE_RENDER_TESTS` runs the full `pytest` suite across `test_project.py` and `tests/` in one pass—verifying both the offline `TestClient` checks and the live Render deployment before clearing the environment flag."
 
 ---
 

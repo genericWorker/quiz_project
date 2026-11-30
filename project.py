@@ -1,24 +1,28 @@
 import json
 import os
+from pathlib import Path
 import sys
 import time
 from typing import Any
 from urllib import error, parse, request
 
-# Import FastAPI app directly assuming execution from the project root (`quiz_project`).
-from fastapi.testclient import TestClient
-from webapp.api import app
+def _load_in_process_client() -> Any:
+    """Lazily import FastAPI TestClient and app only when in-process mode is used."""
+    from fastapi.testclient import TestClient
+    from webapp.api import app
+
+    return TestClient(app)
 
 
 class QuizApiChecker:
     """Runs quiz API checks in-process via TestClient or against a remote HTTP server.
 
     Target and remote options (pass via `base_url` / `remote_url` and `timeout`, or optional env vars):
-    - `None` (default): in-process FastAPI `TestClient(app)` in memory; no network server needed.
-    - `QuizApiChecker.RENDER_URL`: deployed Render API endpoint (uses `timeout` for cold starts).
-    - `QuizApiChecker.LOCAL_URL`: local Uvicorn server running on port 8000.
-    - Custom remote URL: any `"http://..."` or `"https://..."` base URL string, or optional `QUIZ_API_URL`.
-    - Cold-start `timeout`: float seconds for remote HTTP requests (default `120.0`, or optional `QUIZ_API_TIMEOUT`).
+- `None` (default): in-process FastAPI `TestClient(app)` in memory; no network server needed.
+- `QuizApiChecker.RENDER_URL`: deployed Render API endpoint (uses `timeout` for cold starts).
+- `QuizApiChecker.LOCAL_URL`: local Uvicorn server running on port 8000.
+- Custom remote URL: any `"http://..."` or `"https://..."` base URL string, or optional `QUIZ_API_URL`.
+- Cold-start `timeout`: float seconds for remote HTTP requests (default `120.0`, or optional `QUIZ_API_TIMEOUT`).
     """
 
     RENDER_URL = "https://quiz-api-genericworkerquiz-project.onrender.com"
@@ -43,7 +47,7 @@ class QuizApiChecker:
         self.max_retries = max_retries
         self.retry_backoff = float(retry_backoff)
         # Instantiate TestClient only for in-process mode (`base_url is None`).
-        self._client = TestClient(app) if self.base_url is None else None
+        self._client = _load_in_process_client() if self.base_url is None else None
 
     @property
     def mode_label(self) -> str:

@@ -2,9 +2,13 @@
 
 Quiz REST API hosted on a Render Python API service for distributing quiz configurations.
 
+[CS50P YouTube Demonstration](https://youtu.be/YHaZELNu9Aw)
+
 ## Description
 
 A highly configurable online Quiz Service using object-oriented design to simultaneously store multiple quiz definitions and display them in a web frontend hosted on GitHub/Azure Cloud using a Python FastAPI REST service hosted on Render. A PySide6 Ptyhon Deskop app is provided for desktop use and testing. 
+
+[View the Quiz Web App](https://genericworker.github.io/quiz_project/)
 
 Users select a quiz topic from a dropdown. Quiz definitions are provisioned from `QuizFactory.create_quizzes()`, keeping `models.py` unchanged and separating domain models from quiz configuration and wiithout affecting the GUI or models. Additioned or modifications the quizzes from QuizFactory, when checked into GitHub become nearlly immediately  available to the website via GitHub Pages built-in CI/CD deployement and integrations.  Quizzes are both provisioned and graded by the API service. 
 
@@ -12,7 +16,7 @@ Users select a quiz topic from a dropdown. Quiz definitions are provisioned from
 
 Quizzes are defined in `models.py`, where `Quiz` is composed of an `Author` (instructor), a list of `Question` objects, and each `Question` holds a list of `Answer` choices.
 
-[View the Quiz Web App](https://genericworker.github.io/quiz_project/)
+
 
 ## Architecture and Automated Deployment
 
